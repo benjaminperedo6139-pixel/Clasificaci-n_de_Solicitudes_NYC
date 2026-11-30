@@ -268,11 +268,11 @@ Formato que espera de los archivos de `evaluation.py`:
 ## 13. Contribuciones
 
 | Integrante | Rama | Contribución | Commits |
-|---|---|---|---|
+|---|---|---|---|    
 | Luis Angel Pardave Garcia | `main` | Fase 0: estructura base, contratos entre módulos | 3 |
 | Luis Angel Pardave Garcia | `datos-validacion` (PR #1) | Datos, target, validación temporal y secciones 2, 3, 4 y 6 | 4 |
 | Jorge Alberto Laureano Corona | `feature/modelos` (PR #2) | Preprocesamiento, modelos, hiperparámetros y sección 8 | 17 |
-| Jose Carlos Isai Huitron Barron | `feature/evaluacion-reporte` | Métrica, evaluación, selección, prueba final y secciones 7, 9, 10 y 11 | 4 (como coautor) |
+| Jose Carlos Isai Huitron Barron | `feature/evaluacion-reporte` | Métrica, evaluación, selección, prueba final y secciones 7, 9, 10 y 11 | 4 |
 | Benjamin Peredo Alonso | `benjaminperedo6139-pixel-patch-1` (PR #3) | Interfaz gráfica y sección 12 | 2 |
 
 Commits sin contar los *merge* de los pull requests, al 2026-11-30.
