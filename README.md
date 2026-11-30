@@ -243,6 +243,11 @@ Implementada en [app.py](app.py) con Streamlit. Se ejecuta desde la raíz del re
 ```bash
 streamlit run app.py
 ```
+or
+
+```bash
+py -m streamlit run app.py
+```
 
 La app **no reentrena**: solo lee lo que deja `train.py` en `results/` (rutas en la sección *SALIDAS* de [src/config.py](src/config.py)). Si falta algún archivo, lo avisa y deja vacía la pestaña correspondiente. Si se vuelve a correr `train.py` con la app abierta, al recargar la página se leen los archivos nuevos, porque la fecha de modificación de cada archivo forma parte de la caché.
 
