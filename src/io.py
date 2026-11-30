@@ -31,7 +31,7 @@ class Dataset:
         """
 
         if CACHE.exists():
-            payload = json.loads(CACHE.read_text())
+            payload = json.loads(CACHE.read_text(encoding="utf-8"))
             if payload["query"] != QUERY or payload["api"] != API:
                 raise ValueError("La caché no corresponde a esta consulta. Renómbrala para descargar de nuevo.")
             return payload
@@ -62,7 +62,7 @@ class Dataset:
                 "downloaded_at": datetime.now(timezone.utc).isoformat(), "rows": rows}
         CACHE.parent.mkdir(parents=True, exist_ok=True)
         temporary = CACHE.with_suffix(".tmp")
-        temporary.write_text(json.dumps(payload, ensure_ascii=False))
+        temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         temporary.replace(CACHE)
         
         return payload

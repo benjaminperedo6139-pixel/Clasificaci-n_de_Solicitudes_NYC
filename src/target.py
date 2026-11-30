@@ -16,6 +16,8 @@ import pandas as pd
 
 from src.config import DATE_COL, TARGET, HORIZON_HOURS, MIN_DURATION_SECONDS
 
+NYC_TZ = "America/New_York"
+
 
 def make_target(
         df: pd.DataFrame,
@@ -33,7 +35,10 @@ def make_target(
     """
     df = df.copy().drop_duplicates(subset="unique_key")
     horizon = pd.Timedelta(hours=horizon_hours)
-    as_of = pd.Timestamp.now() if as_of is None else pd.Timestamp(as_of).tz_localize(None)
+    # created_date viene en hora local de Nueva York sin zona; as_of (downloaded_at) viene en UTC
+    as_of = pd.Timestamp.now(tz=NYC_TZ) if as_of is None else pd.Timestamp(as_of)
+    if as_of.tzinfo is not None:
+        as_of = as_of.tz_convert(NYC_TZ).tz_localize(None)
 
     # Pasar a tipo datetime
     df[DATE_COL] = pd.to_datetime(df[DATE_COL])
