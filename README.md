@@ -131,7 +131,21 @@ La proporción de `P_24h` sube de 54 % a 61 % hacia marzo (deriva temporal), y p
 
 ## 7. Métrica principal
 <!-- Jose Carlos Isai Huitron Barron -->
-**F1** de la clase positiva (`P_24h = 1`), definida antes de comparar resultados. Justificación: …
+**F1** de la clase positiva (`P_24h = 1`), definida antes de comparar resultados (`PRIMARY_METRIC` en [src/config.py](src/config.py)) y usada para elegir el modelo y la configuración.
+
+$$
+F1 = \frac{2 \cdot precision \cdot recall}{precision + recall}, \qquad precision = \frac{VP}{VP + FP}, \qquad recall = \frac{VP}{VP + FN}
+$$
+
+**Justificación**
+- **Pide acertar en los dos tipos de error que importan.** La pregunta operativa es "¿esta solicitud se resolverá en menos de 24 h?". La precisión mide cuántas de las solicitudes que el modelo promete rápidas lo son de verdad: un falso positivo da al ciudadano una expectativa falsa y deja sin prioridad una solicitud que iba a tardar. El recall mide cuántas de las solicitudes rápidas detecta: un falso negativo asigna seguimiento o recursos de más. F1 solo es alto si ambas lo son, así que no premia a un modelo que gane en una a costa de hundir la otra.
+- **Es más exigente que la accuracy con la clase que importa.** Las clases están razonablemente balanceadas (57 % / 43 %), pero la proporción de positivos cambia con el tiempo (54 % a 61 % entre cortes, sección 6). La accuracy cuenta igual los aciertos de las dos clases y su valor de referencia se mueve con esa proporción. F1 se centra en la clase positiva y en sus errores.
+- **Depende del umbral de decisión, como el uso real.** El modelo se usaría para decir "sí" o "no" al registrar la solicitud, no para ordenarlas. Por eso la métrica principal evalúa las predicciones finales y no solo los puntajes.
+
+**Precauciones al leerla**
+- **F1 no parte de cero.** Un modelo que siempre responde "1" obtiene F1 = 2p/(1+p), es decir, de 0.70 a 0.76 según la proporción p de cada bloque, porque su recall es 1. Por eso todo resultado se compara contra el baseline en los mismos cortes, no contra 0.
+- **No distingue qué error es peor.** F1 pesa igual FP y FN, aunque el FP sea el más costoso (sección 10). Por eso también se reportan la precisión y el recall por separado.
+- **Se reportan métricas complementarias:** accuracy, precision, recall y **ROC AUC**. ROC AUC no depende del umbral y permite comparar también el `LinearSVC`, que solo da puntajes de decisión. Estas métricas ayudan a interpretar los resultados, pero **no se usaron para elegir el modelo**.
 
 ## 8. Modelos e hiperparámetros
 <!-- Jorge Alberto Laureano Corona -->
@@ -258,7 +272,7 @@ Formato que espera de los archivos de `evaluation.py`:
 | Luis Angel Pardave Garcia | `main` | Fase 0: estructura base, contratos entre módulos | 3 |
 | Luis Angel Pardave Garcia | `datos-validacion` (PR #1) | Datos, target, validación temporal y secciones 2, 3, 4 y 6 | 4 |
 | Jorge Alberto Laureano Corona | `feature/modelos` (PR #2) | Preprocesamiento, modelos, hiperparámetros y sección 8 | 17 |
-| Jose Carlos Isai Huitron Barron | `feature/evaluacion-reporte` | Evaluación, selección, prueba final y secciones 9, 10 y 11 | 3 (como coautor) |
+| Jose Carlos Isai Huitron Barron | `feature/evaluacion-reporte` | Métrica, evaluación, selección, prueba final y secciones 7, 9, 10 y 11 | 4 (como coautor) |
 | Benjamin Peredo Alonso | `benjaminperedo6139-pixel-patch-1` (PR #3) | Interfaz gráfica y sección 12 | 2 |
 
 Commits sin contar los *merge* de los pull requests, al 2026-11-30.
