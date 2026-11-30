@@ -37,13 +37,15 @@ st.set_page_config(page_title="NYC 311 · P_24h", page_icon="🗽", layout="wide
 
 
 # ---------------------------------------------------------------- carga de artefactos
+# `mtime` (fecha de modificación) forma parte de la llave de caché: si se vuelve a correr
+# train.py con la app abierta, se recargan los archivos nuevos en lugar de los viejos.
 @st.cache_resource
-def load_model(path):
+def load_model(path, mtime=None):
     return joblib.load(path)
 
 
 @st.cache_data
-def load_folds(path):
+def load_folds(path, mtime=None):
     df = pd.read_csv(path, dtype={"fold": str})
     for c in ["train_start", "train_end", "valid_start", "valid_end"]:
         df[c] = pd.to_datetime(df[c])
@@ -51,7 +53,7 @@ def load_folds(path):
 
 
 @st.cache_data
-def load_metrics(path):
+def load_metrics(path, mtime=None):
     df = pd.read_csv(path)
     df["fold"] = df["fold"].astype(str)
     df["params"] = df["params"].astype(str)
@@ -59,7 +61,7 @@ def load_metrics(path):
 
 
 @st.cache_data
-def load_test_metrics(path):
+def load_test_metrics(path, mtime=None):
     with open(path) as f:
         data = json.load(f)
     # acepta {"f1": .., ...} o {"metrics": {...}, ...}
@@ -68,7 +70,7 @@ def load_test_metrics(path):
 
 
 @st.cache_data
-def load_confusion(path):
+def load_confusion(path, mtime=None):
     df = pd.read_csv(path)
     values = df.select_dtypes("number").to_numpy()[-2:, -2:]   # ignora columnas de etiquetas
     return values.astype(int)
@@ -121,7 +123,7 @@ if missing:
         + ". Corre `python train.py` para generarlos. Las pestañas que dependen de ellos aparecen vacías."
     )
 
-model = load_model(BEST_MODEL_FILE) if BEST_MODEL_FILE.exists() else None
+model = load_model(BEST_MODEL_FILE, mtime=BEST_MODEL_FILE.stat().st_mtime) if BEST_MODEL_FILE.exists() else None
 
 with st.sidebar:
     st.header("Modelo elegido")
@@ -149,7 +151,7 @@ with tab_val:
     if not FOLDS_FILE.exists():
         st.info("Falta `folds.csv`.")
     else:
-        folds = load_folds(FOLDS_FILE)
+        folds = load_folds(FOLDS_FILE, mtime=FOLDS_FILE.stat().st_mtime)
         folds["corte"] = np.where(folds["fold"] == "test", "Prueba final", "Corte " + folds["fold"])
 
         bars = pd.concat([
@@ -192,7 +194,7 @@ with tab_cmp:
     if not METRICS_BY_FOLD_FILE.exists():
         st.info("Falta `metrics_by_fold.csv`.")
     else:
-        res = load_metrics(METRICS_BY_FOLD_FILE)
+        res = load_metrics(METRICS_BY_FOLD_FILE, mtime=METRICS_BY_FOLD_FILE.stat().st_mtime)
         available = [c for c in METRIC_COLS if c in res.columns]
         metric = st.selectbox("Métrica", available,
                               index=available.index(PRIMARY_METRIC) if PRIMARY_METRIC in available else 0)
@@ -230,7 +232,7 @@ with tab_cmp:
 # ---------------------------------------------------------------- 3. prueba final
 with tab_test:
     if TEST_METRICS_FILE.exists():
-        tm = load_test_metrics(TEST_METRICS_FILE)
+        tm = load_test_metrics(TEST_METRICS_FILE, mtime=TEST_METRICS_FILE.stat().st_mtime)
         cols = st.columns(max(len(tm), 1))
         for col, (k, v) in zip(cols, tm.items()):
             col.metric(k, f"{v:.3f}")
@@ -238,7 +240,7 @@ with tab_test:
         st.info("Falta `test_metrics.json`.")
 
     if CONFUSION_MATRIX_FILE.exists():
-        cm = load_confusion(CONFUSION_MATRIX_FILE)
+        cm = load_confusion(CONFUSION_MATRIX_FILE, mtime=CONFUSION_MATRIX_FILE.stat().st_mtime)
         tn, fp, fn, tp = cm.ravel()
         total = cm.sum()
         labels = ["≥ 24 h (0)", "< 24 h (1)"]
@@ -255,7 +257,7 @@ with tab_test:
         heat = base.mark_rect().encode(color=alt.Color("n:Q", scale=alt.Scale(scheme="blues"), legend=None))
         txt = base.mark_text(fontSize=15).encode(
             text="texto:N",
-            color=alt.condition(alt.datum.n > cm.max() / 2, alt.value("white"), alt.value("black")))
+            color=alt.condition(alt.datum.n > float(cm.max()) / 2, alt.value("white"), alt.value("black")))
 
         c1, c2 = st.columns([1, 1])
         with c1:

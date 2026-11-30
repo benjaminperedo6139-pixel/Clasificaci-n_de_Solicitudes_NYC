@@ -42,7 +42,10 @@ def train():
     # 5. Evaluación final en el bloque reservado (Integrante C)
     best_model = models[best_name][0].set_params(**best_params)
     test_metrics = evaluate_on_test(best_model, X_final, y_final, X_test, y_test)
-    print(test_metrics)
+    print(f"\nPrueba final ({len(y_test)} solicitudes, {X_test.shape[1]} variables):")
+    for k, v in test_metrics.items():
+        print(f"  {k}: {v if k == 'confusion_matrix' else round(v, 4)}")
+    print(f"\nResultados guardados en {RESULTS_DIR}. Para la interfaz: streamlit run app.py")
 
 
 if __name__ == "__main__":
